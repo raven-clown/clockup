@@ -55,12 +55,7 @@ jobs:
           fi
 
       - name: Bench this branch
-        run: |
-          if [ -d "$CARGO_TARGET_DIR/criterion" ] && find "$CARGO_TARGET_DIR/criterion" -path '*/base/estimates.json' | grep -q .; then
-            cargo bench -p clockup-proto --bench proto -- --baseline base --noplot | tee bench.txt
-          else
-            cargo bench -p clockup-proto --bench proto -- --noplot | tee bench.txt
-          fi
+        run: cargo bench -p clockup-proto --bench proto -- --baseline-lenient base --noplot | tee bench.txt
 
       - name: Summary
         run: |
