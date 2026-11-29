@@ -1,0 +1,372 @@
+# Every user-facing error lives here. After an edit run: cargo run -p xtask -- errors
+# A published code never changes meaning and is never reused. Mark it retired = true instead.
+
+[[area]]
+name = "CFG"
+title = "config"
+
+[[area]]
+name = "NET"
+title = "network"
+
+[[area]]
+name = "TLS"
+title = "certificates"
+
+[[area]]
+name = "AUTH"
+title = "who may connect"
+
+[[area]]
+name = "TEN"
+title = "FiveM servers on this node"
+
+[[area]]
+name = "PROTO"
+title = "Mumble protocol"
+
+[[area]]
+name = "VOICE"
+title = "routing"
+
+[[area]]
+name = "API"
+title = "HTTP API"
+
+[[area]]
+name = "FIVEM"
+title = "server.cfg checks"
+
+[[area]]
+name = "HOST"
+title = "the machine"
+
+[[area]]
+name = "MIG"
+title = "imports"
+
+[[area]]
+name = "SYS"
+title = "internal"
+
+[[error]]
+code = "CFG-0001"
+severity = "fatal"
+message = "cannot read config file `{path}`"
+fix = "check that the file exists and can be read, or start without it to use defaults"
+shown_in = ["run", "check"]
+
+[[error]]
+code = "CFG-0002"
+severity = "fatal"
+message = "invalid YAML at line {line}"
+fix = "check the indentation and the `:` on that line"
+shown_in = ["run", "check"]
+
+[[error]]
+code = "CFG-0003"
+severity = "error"
+message = "unknown key `{key}`"
+fix = "this may be a typo, the closest key is `{suggest}`"
+shown_in = ["run", "check"]
+
+[[error]]
+code = "CFG-0004"
+severity = "error"
+message = "`{key}` must be {type}"
+fix = "change it to that type, for example `{example}`"
+shown_in = ["run", "check"]
+
+[[error]]
+code = "CFG-0005"
+severity = "error"
+message = "`{key}` must be between {min} and {max}"
+fix = "set a value in that range"
+shown_in = ["run", "check"]
+
+[[error]]
+code = "CFG-0006"
+severity = "warn"
+message = "`{key}` changed, but it only applies after a restart"
+fix = "restart with: clockup service restart"
+shown_in = ["run"]
+
+[[error]]
+code = "NET-0001"
+severity = "fatal"
+message = "port {port} is already in use by another program"
+fix = "stop that program, or pick another address with: clockup add {name} --listen {free}"
+shown_in = ["run", "doctor"]
+
+[[error]]
+code = "NET-0002"
+severity = "fatal"
+message = "cannot use address `{addr}` on this machine"
+fix = "use `0.0.0.0` or an IP this machine has"
+shown_in = ["run", "check", "doctor"]
+
+[[error]]
+code = "NET-0003"
+severity = "warn"
+message = "{count} clients on `{name}` cannot reach UDP and use TCP, voice lags"
+fix = "open UDP {port}, run: clockup firewall"
+shown_in = ["run", "doctor", "cli"]
+
+[[error]]
+code = "NET-0004"
+severity = "error"
+message = "a UDP test packet to port {port} never arrived"
+fix = "a firewall or router drops UDP, run: clockup firewall"
+shown_in = ["doctor"]
+
+[[error]]
+code = "NET-0005"
+severity = "warn"
+message = "the UDP socket buffer is {size}, below the {recommended} needed for {players} players"
+fix = "raise it, the exact setting for this OS is: {setting}"
+shown_in = ["run", "doctor"]
+
+[[error]]
+code = "NET-0006"
+severity = "warn"
+message = "{players} players need about {needed} Mbps out, the link is {link} Mbps"
+fix = "use a faster link or split servers across nodes"
+shown_in = ["doctor"]
+
+[[error]]
+code = "TLS-0001"
+severity = "fatal"
+message = "cannot create a certificate in `{dir}`"
+fix = "check write access to that folder"
+shown_in = ["run", "cli"]
+
+[[error]]
+code = "TLS-0002"
+severity = "fatal"
+message = "the key does not match the certificate"
+fix = "use the key made with this certificate, or delete both so new ones are made"
+shown_in = ["run", "check", "doctor"]
+
+[[error]]
+code = "TLS-0003"
+severity = "warn"
+message = "the certificate expires in {days} days"
+fix = "delete both files and restart to get a new one, or replace them with yours"
+shown_in = ["run", "doctor"]
+
+[[error]]
+code = "AUTH-0001"
+severity = "warn"
+message = "refused {count} clients that are not FiveM in {window}"
+fix = "nothing to do, set `allow_external_clients: true` to let outside Mumble apps in"
+shown_in = ["run"]
+
+[[error]]
+code = "AUTH-0002"
+severity = "warn"
+message = "banned {ip} for {minutes} minutes after {count} bad packets"
+fix = "nothing to do, lift it early with: clockup ban remove {ip}"
+shown_in = ["run"]
+
+[[error]]
+code = "AUTH-0003"
+severity = "error"
+message = "wrong user or password for the HTTP API"
+fix = "use the `--http-user` and `--http-password` the server runs with"
+shown_in = ["api"]
+
+[[error]]
+code = "TEN-0001"
+severity = "error"
+message = "a server named `{name}` already exists"
+fix = "pick another name, see them with: clockup list"
+shown_in = ["cli"]
+
+[[error]]
+code = "TEN-0002"
+severity = "error"
+message = "no server named `{name}`"
+fix = "see them with: clockup list"
+shown_in = ["cli", "api"]
+
+[[error]]
+code = "TEN-0003"
+severity = "warn"
+message = "`{name}` is full at {max} players"
+fix = "raise its limit with: clockup add {name} --max-players {more}"
+shown_in = ["run", "cli"]
+
+[[error]]
+code = "TEN-0004"
+severity = "error"
+message = "address {addr} already belongs to `{other}`"
+fix = "pick another address, or leave `--listen` out to get a free port"
+shown_in = ["cli", "check"]
+
+[[error]]
+code = "PROTO-0001"
+severity = "warn"
+message = "dropped a client that sent a packet over {max} bytes"
+fix = "nothing to do, repeated cases from one IP get banned"
+shown_in = ["run"]
+
+[[error]]
+code = "PROTO-0002"
+severity = "info"
+message = "voice could not be decrypted and crypt was reset {count} times in {window}"
+fix = "nothing to do, if one player keeps causing it, check that player's connection"
+shown_in = ["run"]
+
+[[error]]
+code = "PROTO-0003"
+severity = "error"
+message = "client uses unsupported Mumble protocol version {version}"
+fix = "the player needs to update FiveM"
+shown_in = ["run"]
+
+[[error]]
+code = "VOICE-0001"
+severity = "warn"
+message = "a client set more than {max} voice targets, the rest were dropped"
+fix = "check the voice resource settings on `{name}`"
+shown_in = ["run"]
+
+[[error]]
+code = "VOICE-0002"
+severity = "warn"
+message = "the node fell behind and dropped {count} packets in {window}"
+fix = "check CPU on this machine, or move a server to another node"
+shown_in = ["run"]
+
+[[error]]
+code = "API-0001"
+severity = "error"
+message = "the request has no key"
+fix = "send the key in the `Authorization` header"
+shown_in = ["api"]
+
+[[error]]
+code = "API-0002"
+severity = "error"
+message = "this key has no access to server `{name}`"
+fix = "use the key shown by clockup list --keys"
+shown_in = ["api"]
+
+[[error]]
+code = "API-0003"
+severity = "error"
+message = "invalid request body at `{field}`"
+fix = "see the request format in docs/api.md"
+shown_in = ["api"]
+
+[[error]]
+code = "API-0004"
+severity = "error"
+message = "no player `{user}` on `{name}`"
+fix = "the player may have left, check with: clockup status"
+shown_in = ["api"]
+
+[[error]]
+code = "API-0005"
+severity = "warn"
+message = "more than {limit} requests per second"
+fix = "send fewer requests"
+shown_in = ["api"]
+
+[[error]]
+code = "FIVEM-0001"
+severity = "error"
+message = "`voice_externalAddress` points to `{addr}`, not this node"
+fix = "set it to `{expected}`"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0002"
+severity = "error"
+message = "`voice_externalPort` is {port}, but `{name}` listens on {expected}"
+fix = "set `voice_externalPort` to {expected}"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0003"
+severity = "warn"
+message = "`voice_hideEndpoints` is off, players can see the voice server's address"
+fix = "add: setr voice_hideEndpoints 1"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0004"
+severity = "warn"
+message = "`voice_externalDisallowJoin` is off, outside Mumble apps can join"
+fix = "add: setr voice_externalDisallowJoin 1"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0005"
+severity = "error"
+message = "`{a}` and `{b}` both use {addr}, their players will hear each other"
+fix = "give each its own server with: clockup add {b}"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0006"
+severity = "error"
+message = "more than one voice resource is started: {names}"
+fix = "keep one and remove the other `ensure` lines"
+shown_in = ["doctor"]
+
+[[error]]
+code = "FIVEM-0007"
+severity = "error"
+message = "`clockup_key` is set with `setr`, so every player receives it"
+fix = "change that line to: set clockup_key \"...\""
+shown_in = ["doctor"]
+
+[[error]]
+code = "HOST-0001"
+severity = "error"
+message = "installing the service needs administrator rights"
+fix = "run the terminal as administrator, or with sudo on Linux"
+shown_in = ["cli"]
+
+[[error]]
+code = "HOST-0002"
+severity = "warn"
+message = "the firewall blocks port {port}/{proto}"
+fix = "run: clockup firewall"
+shown_in = ["doctor"]
+
+[[error]]
+code = "HOST-0003"
+severity = "error"
+message = "cannot write `{path}`"
+fix = "check the folder's permissions"
+shown_in = ["run", "cli"]
+
+[[error]]
+code = "HOST-0004"
+severity = "warn"
+message = "the open file limit is {limit}, below the {needed} needed for {players} players"
+fix = "raise it, the exact setting for this OS is: {setting}"
+shown_in = ["doctor"]
+
+[[error]]
+code = "MIG-0001"
+severity = "fatal"
+message = "cannot read `{path}`"
+fix = "pass the right path"
+shown_in = ["cli"]
+
+[[error]]
+code = "MIG-0002"
+severity = "warn"
+message = "`{setting}` has no equivalent here"
+fix = "see the options in docs/migrate.md"
+shown_in = ["cli"]
+
+[[error]]
+code = "SYS-0001"
+severity = "error"
+message = "internal error, reference {id}"
+fix = "open an issue with the reference and the output of clockup status"
+shown_in = ["run", "cli", "api"]
