@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-labelledby="t d">
   <title id="t">Why voice crosses between servers, and how clockup stops it</title>
-  <desc id="d">Left: two FiveM servers share one Mumble server, so radio channel 1 on both servers becomes the same Mumble channel and players hear each other. Right: clockup keeps a separate radio channel 1 for each server.</desc>
+  <desc id="d">Left: two FiveM servers share one Mumble server. pma-voice puts players in a Mumble channel named after their grid cell, so players in grid 214 on both servers end up in the same channel and hear each other. Right: clockup keeps a separate channel 214 for each server.</desc>
   <style>
     .bg { fill: #ffffff; }
     .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
@@ -27,13 +27,13 @@
   <text class="title" x="40" y="40">One shared Mumble server</text>
   <text class="muted" x="40" y="58">Murmur or rust-mumble used by two FiveM servers</text>
   <rect class="box" x="40" y="86" width="150" height="52" rx="10"/>
-  <text class="text" x="60" y="117">city: radio 1</text>
+  <text class="text" x="60" y="117">city: grid 214</text>
   <rect class="box" x="40" y="170" width="150" height="52" rx="10"/>
-  <text class="text" x="60" y="201">police: radio 1</text>
+  <text class="text" x="60" y="201">police: grid 214</text>
   <path class="line" d="M190 112 C230 112 240 150 280 150"/>
   <path class="line" d="M190 196 C230 196 240 158 280 158"/>
   <rect class="bad" x="280" y="124" width="140" height="58" rx="10"/>
-  <text class="text" x="298" y="150">channel "1"</text>
+  <text class="text" x="298" y="150">channel "214"</text>
   <text class="muted" x="298" y="168">both servers mixed</text>
   <text class="muted" x="40" y="262">players on city hear players on police</text>
 
@@ -42,14 +42,14 @@
   <text class="title" x="500" y="40">clockup</text>
   <text class="muted" x="500" y="58">every channel belongs to one server</text>
   <rect class="box" x="500" y="86" width="150" height="52" rx="10"/>
-  <text class="text" x="520" y="117">city: radio 1</text>
+  <text class="text" x="520" y="117">city: grid 214</text>
   <rect class="box" x="500" y="170" width="150" height="52" rx="10"/>
-  <text class="text" x="520" y="201">police: radio 1</text>
+  <text class="text" x="520" y="201">police: grid 214</text>
   <path class="line" d="M650 112 H690"/>
   <path class="line" d="M650 196 H690"/>
   <rect class="good" x="690" y="86" width="150" height="52" rx="10"/>
-  <text class="text" x="708" y="117">city / "1"</text>
+  <text class="text" x="708" y="117">city / "214"</text>
   <rect class="good" x="690" y="170" width="150" height="52" rx="10"/>
-  <text class="text" x="708" y="201">police / "1"</text>
-  <text class="muted" x="500" y="262">same channel number, separate audio</text>
+  <text class="text" x="708" y="201">police / "214"</text>
+  <text class="muted" x="500" y="262">same channel name, separate audio</text>
 </svg>

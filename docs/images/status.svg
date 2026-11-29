@@ -32,9 +32,9 @@
   <circle class="dot" cx="22" cy="19" r="5"/>
   <circle class="dot" cx="40" cy="19" r="5"/>
   <circle class="dot" cx="58" cy="19" r="5"/>
-  <text class="t dim" x="400" y="24">clockup status</text>
+  <text class="t dim" x="330" y="24">clockup status   (planned output)</text>
 
-  <text class="t" x="24" y="70">clockup 0.1.0   <tspan class="dim">up 3d 4h   cpu 3%   mem 41 MB   out 38 Mbps</tspan></text>
+  <text class="t" x="24" y="70">clockup 0.1.0   <tspan class="dim">up 3d 4h   cpu 3%   mem 41 MB   out 13 Mbps</tspan></text>
 
   <text class="t head" x="24" y="110">SERVER   LISTEN               PLAYERS   TALKING   RADIO   CALLS   LOSS   STATE</text>
   <text class="t" x="24" y="136">city     203.0.113.10:64738   212/300   <tspan class="ok">18</tspan>        <tspan class="radio">5</tspan>       <tspan class="call">2</tspan>       0.1%   <tspan class="ok">ok</tspan></text>

@@ -33,7 +33,7 @@
   <circle class="dot" cx="22" cy="19" r="5"/>
   <circle class="dot" cx="40" cy="19" r="5"/>
   <circle class="dot" cx="58" cy="19" r="5"/>
-  <text class="t dim" x="380" y="24">clockup status city</text>
+  <text class="t dim" x="310" y="24">clockup status city   (planned output)</text>
 
   <text class="t" x="24" y="70"><tspan class="b">city</tspan>   203.0.113.10:64738   212/300 players   <tspan class="dim">up 3d 4h   loss 0.1%</tspan>   link <tspan class="ok">ok</tspan></text>
 
