@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+  <title id="t">How clockup fits in</title>
+  <desc id="d">Three FiveM servers run pma-voice or mumble-voip unchanged and point voice_externalAddress at one clockup process. Each server gets its own port and its own isolated lane inside clockup. Players connect with the Mumble client built into FiveM.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .node { fill: #eef6ff; stroke: #2f6feb; stroke-width: 2; }
+    .lane { fill: #ffffff; stroke: #2f6feb; stroke-width: 1; stroke-dasharray: 4 3; }
+    .title { font: 600 16px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f2328; }
+    .text { font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f2328; }
+    .muted { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #59636e; }
+    .mono { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #59636e; }
+    .line { stroke: #8c959f; stroke-width: 1.5; fill: none; }
+    .arrow { fill: #8c959f; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #30363d; }
+      .node { fill: #0c2d6b; stroke: #4493f8; }
+      .lane { fill: #0d1117; stroke: #4493f8; }
+      .title, .text { fill: #e6edf3; }
+      .muted, .mono { fill: #9198a1; }
+      .line { stroke: #6e7681; }
+      .arrow { fill: #6e7681; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="880" height="400"/>
+
+  <text class="title" x="40" y="40">FiveM servers</text>
+  <text class="muted" x="40" y="58">pma-voice or mumble-voip, unchanged</text>
+
+  <rect class="box" x="40" y="80" width="250" height="76" rx="10"/>
+  <text class="text" x="58" y="108">city</text>
+  <text class="mono" x="58" y="132">voice_externalPort 64738</text>
+
+  <rect class="box" x="40" y="172" width="250" height="76" rx="10"/>
+  <text class="text" x="58" y="200">police</text>
+  <text class="mono" x="58" y="224">voice_externalPort 64739</text>
+
+  <rect class="box" x="40" y="264" width="250" height="76" rx="10"/>
+  <text class="text" x="58" y="292">test</text>
+  <text class="mono" x="58" y="316">voice_externalPort 64740</text>
+
+  <path class="line" d="M290 118 H430" marker-end="url(#a)"/>
+  <path class="line" d="M290 210 H430" marker-end="url(#a)"/>
+  <path class="line" d="M290 302 H430" marker-end="url(#a)"/>
+
+  <rect class="node" x="432" y="70" width="300" height="282" rx="14"/>
+  <text class="title" x="452" y="100">clockup</text>
+  <text class="muted" x="452" y="118">one process, one lane per server</text>
+
+  <rect class="lane" x="452" y="132" width="260" height="48" rx="8"/>
+  <text class="text" x="468" y="161">city lane</text>
+  <text class="mono" x="600" y="161">:64738</text>
+
+  <rect class="lane" x="452" y="194" width="260" height="48" rx="8"/>
+  <text class="text" x="468" y="223">police lane</text>
+  <text class="mono" x="600" y="223">:64739</text>
+
+  <rect class="lane" x="452" y="256" width="260" height="48" rx="8"/>
+  <text class="text" x="468" y="285">test lane</text>
+  <text class="mono" x="600" y="285">:64740</text>
+
+  <text class="muted" x="452" y="330">audio never leaves its lane</text>
+
+  <text class="title" x="770" y="40">Players</text>
+  <text class="muted" x="770" y="58">FiveM's own</text>
+  <text class="muted" x="770" y="74">Mumble client</text>
+  <path class="line" d="M840 210 H736" marker-end="url(#a)"/>
+  <circle class="box" cx="800" cy="150" r="16"/>
+  <circle class="box" cx="840" cy="150" r="16"/>
+  <circle class="box" cx="800" cy="270" r="16"/>
+  <circle class="box" cx="840" cy="270" r="16"/>
+</svg>

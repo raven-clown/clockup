@@ -1,0 +1,74 @@
+name: Bug report
+description: Something does not work as it should
+labels: ["bug", "needs triage"]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Error code
+      description: The code from the log, `status` or `doctor`, for example NET-0003. Leave empty if there is none.
+      placeholder: NET-0003
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS running clockup
+      options:
+        - Windows
+        - Linux
+        - Docker
+    validations:
+      required: true
+  - type: dropdown
+    id: resource
+    attributes:
+      label: Voice resource on the FiveM server
+      options:
+        - pma-voice
+        - mumble-voip
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `clockup version`, the voice resource version and the FiveM server artifact version.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Two FiveM servers added with clockup add
+        2. A player on each joins radio channel 1
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: doctor and logs
+      description: Output of `clockup doctor` and the relevant log lines. Remove keys, passwords and IPs first.
+      render: shell
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recordings
+      description: Optional. Drag files here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I am on the latest release.
+          required: true
+        - label: I removed keys, passwords and IPs from everything above.
+          required: true

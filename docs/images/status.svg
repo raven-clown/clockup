@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" aria-labelledby="t d">
+  <title id="t">clockup status output</title>
+  <desc id="d">A terminal showing clockup status: three servers with port, players, talking, packet loss and state, followed by one problem with its error code NET-0003 and the fix.</desc>
+  <style>
+    .frame { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .bar { fill: #eaeef2; }
+    .dot { fill: #d0d7de; }
+    .t { font: 14px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #1f2328; white-space: pre; }
+    .dim { fill: #59636e; }
+    .head { fill: #2f6feb; font-weight: 600; }
+    .ok { fill: #1a7f37; }
+    .idle { fill: #59636e; }
+    .warn { fill: #9a6700; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #0d1117; stroke: #30363d; }
+      .bar { fill: #161b22; }
+      .dot { fill: #30363d; }
+      .t { fill: #e6edf3; }
+      .dim { fill: #9198a1; }
+      .head { fill: #4493f8; }
+      .ok { fill: #3fb950; }
+      .idle { fill: #9198a1; }
+      .warn { fill: #d29922; }
+    }
+  </style>
+  <rect class="frame" x="1" y="1" width="878" height="328" rx="12"/>
+  <path class="bar" d="M2 13 a12 12 0 0 1 12 -12 h852 a12 12 0 0 1 12 12 v23 h-876 z"/>
+  <circle class="dot" cx="22" cy="19" r="5"/>
+  <circle class="dot" cx="40" cy="19" r="5"/>
+  <circle class="dot" cx="58" cy="19" r="5"/>
+  <text class="t dim" x="400" y="24">clockup status</text>
+
+  <text class="t" x="24" y="70">clockup 0.1.0   <tspan class="dim">up 3d 4h   cpu 3%   mem 41 MB</tspan></text>
+
+  <text class="t head" x="24" y="110">SERVER   PORT    PLAYERS   TALKING   LOSS    STATE</text>
+  <text class="t" x="24" y="136">city     64738   212/300   18        0.1%    <tspan class="ok">ok</tspan></text>
+  <text class="t" x="24" y="160">police   64739   48/64     3         0.0%    <tspan class="ok">ok</tspan></text>
+  <text class="t" x="24" y="184">test     64740   0/32      0         -       <tspan class="idle">idle</tspan></text>
+
+  <text class="t" x="24" y="226">1 problem</text>
+  <text class="t" x="24" y="252">  <tspan class="warn">NET-0003</tspan>  4 clients on "city" cannot reach UDP and use TCP, voice lags</text>
+  <text class="t dim" x="24" y="276">            fix: open UDP 64738 in Windows Firewall, run: clockup firewall</text>
+</svg>

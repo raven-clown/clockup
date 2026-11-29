@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest something new or better
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should happen instead? Include commands, flags or config keys if you have them in mind.
+    validations:
+      required: true
+  - type: dropdown
+    id: elsewhere
+    attributes:
+      label: Does another voice server do this?
+      multiple: true
+      options:
+        - FiveM built-in voice
+        - Murmur
+        - rust-mumble
+        - Not that I know of
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you considered, or how you work around it now.
