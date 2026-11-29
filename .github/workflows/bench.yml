@@ -1,0 +1,73 @@
+name: bench
+
+on:
+  pull_request:
+    paths:
+      - 'crates/proto/**'
+      - 'crates/route/**'
+      - 'bench/**'
+      - '.github/workflows/bench.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  proto:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: bench
+          save-if: false
+
+      - name: Bench the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          git worktree add ../base FETCH_HEAD
+          if [ -f ../base/crates/proto/benches/proto.rs ]; then
+            (cd ../base && cargo bench -p clockup-proto --bench proto -- --save-baseline base --noplot)
+          else
+            echo "base has no proto benchmark yet"
+          fi
+
+      - name: Bench this branch
+        run: |
+          if [ -d "$CARGO_TARGET_DIR/criterion" ] && find "$CARGO_TARGET_DIR/criterion" -path '*/base/estimates.json' | grep -q .; then
+            cargo bench -p clockup-proto --bench proto -- --baseline base --noplot | tee bench.txt
+          else
+            cargo bench -p clockup-proto --bench proto -- --noplot | tee bench.txt
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "### proto on ${{ matrix.os }}"
+            echo
+            echo '```'
+            grep -E '^[a-z_]+/[a-z0-9_]+|time:|change:|thrpt:' bench.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
