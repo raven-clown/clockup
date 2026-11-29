@@ -5,7 +5,7 @@ A Mumble voice server for FiveM, written in Rust. pma-voice and mumble-voip conn
 Status: design stage, no code yet. See [docs/spec.md](docs/spec.md) and [docs/feature-matrix.md](docs/feature-matrix.md).
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="Three FiveM servers point voice_externalAddress at one clockup process, which keeps a separate lane for each server" width="820">
+  <img src="docs/images/architecture.svg" alt="FiveM servers on any machine give their players the voice address. Players connect to clockup directly, and each listen address has its own lane" width="820">
 </p>
 
 ## What it does
@@ -20,10 +20,10 @@ Status: design stage, no code yet. See [docs/spec.md](docs/spec.md) and [docs/fe
 
 ## Why servers hear each other today
 
-pma-voice names its Mumble channels after radio numbers, grid cells and player ids. When two FiveM servers share one Murmur or rust-mumble, radio 1 on one server is the same channel as radio 1 on the other. clockup gives every server its own copy of every channel.
+pma-voice puts each player in a Mumble channel named after their grid cell, and reaches other players by their FiveM server id. Both repeat across FiveM servers. When two servers share one Murmur or rust-mumble, players in grid 214 on one server land in the same channel as players in grid 214 on the other, and hear each other. clockup gives every server its own channels, sessions and voice targets. Phase 0 records a real client to confirm the exact names.
 
 <p align="center">
-  <img src="docs/images/separation.svg" alt="Left: a shared Mumble server merges radio 1 from two FiveM servers. Right: clockup keeps radio 1 separate for each server" width="820">
+  <img src="docs/images/separation.svg" alt="Left: a shared Mumble server puts grid 214 from two FiveM servers in one channel. Right: clockup keeps a channel 214 for each server" width="820">
 </p>
 
 ## Getting started (planned)

@@ -64,7 +64,7 @@ People on rust-mumble switch by changing the binary:
 
 ## 5. Keeping servers apart
 
-**The problem:** several FiveM servers point at one Mumble server. pma-voice names channels and voice targets after grid numbers, radio channel numbers and player server ids. Those repeat across servers, so radio channel 1 on server A and radio channel 1 on server B become the same Mumble channel. Neither Murmur nor rust-mumble has any notion of separate servers.
+**The problem:** several FiveM servers point at one Mumble server. pma-voice puts players in channels named after grid cells and builds voice targets from player server ids. Both repeat across servers, so grid 214 on server A and grid 214 on server B become the same Mumble channel, and server id 5 can mean a player on either server. Phase 0 confirms the exact names from a real client. Neither Murmur nor rust-mumble has any notion of separate servers.
 
 **The design:**
 
@@ -164,7 +164,7 @@ Three levels, each one command away from the next. All of them take `--watch` (r
 **All servers, `clockup status`:**
 
 ```
-clockup 0.1.0   up 3d 4h   cpu 3%   mem 41 MB   out 38 Mbps
+clockup 0.1.0   up 3d 4h   cpu 3%   mem 41 MB   out 13 Mbps
 
 SERVER   LISTEN               PLAYERS   TALKING   RADIO   CALLS   LOSS   STATE
 city     203.0.113.10:64738   212/300   18        5       2       0.1%   ok
