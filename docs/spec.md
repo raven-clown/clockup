@@ -17,7 +17,7 @@ A Mumble voice server written in Rust that pma-voice and mumble-voip use as they
 - A Lua resource that replaces pma-voice or mumble-voip. They stay as they are.
 - Decoding or mixing audio. The server only routes Opus packets. Radio and phone effects stay on the client, done by pma-voice through FiveM's submixes.
 - TeamSpeak and SaltyChat.
-- A small companion resource is possible later, only for things that cannot work without one, such as per-player tokens. The core never needs it.
+- A small companion resource, `clockup-link`, is optional and only for things the voice traffic cannot tell clockup: radio and call detail in `status` (section 8), and later per-player tokens. The core never needs it.
 
 ## 3. Who uses it
 
@@ -70,7 +70,9 @@ People on rust-mumble switch by changing the binary:
 
 - **Tenants:** each FiveM server is a tenant with its own id.
 - **Keys include the tenant:** every piece of state (sessions, channels, voice targets, users) has the tenant in its key, and routing tables are per tenant. A packet cannot reach another tenant, because no lookup exists without one. Separation never relies on names being unique.
-- **One port per tenant, one process:** FiveM only lets a resource set an address and a port, so unchanged pma-voice can only tell servers apart by port. `add` picks the next free port.
+- **One address per tenant, one process:** FiveM only lets a resource set an address and a port, so unchanged pma-voice can only tell servers apart by where it connects. A tenant owns one listen address, an IP and a port. `add` picks the next free port on the default IP.
+- **Several IPs on one node:** when the machine has more than one IP, tenants can share a port number on different IPs, for example `203.0.113.10:64738` for `city` and `203.0.113.11:64738` for `police`. `add police --listen 203.0.113.11:64738` sets it.
+- **The FiveM server's own IP does not matter:** players connect to clockup directly, so clockup never sees which machine the game server runs on. FiveM servers on different machines, test servers included, each get their own listen address the same way.
 - **To check in Phase 0:** whether the FiveM client sends the TLS server name (SNI). If it does, every tenant could share one port by hostname.
 - **Later, opt-in:** a cross-server radio bridge that links channel X on tenant A with channel X on tenant B, switched on at both ends.
 
@@ -80,7 +82,7 @@ People on rust-mumble switch by changing the binary:
 - **Limits:** a player cap per tenant, and connection and packet rate limits per IP.
 - **Automatic bans:** short bans for IPs that keep sending bad packets.
 - **HTTP API keys:** one key per tenant, plus basic auth for rust-mumble compatibility.
-- **Later:** a companion resource with per-player tokens, for servers that want a stronger lock.
+- **Later:** per-player tokens through `clockup-link`, for servers that want a stronger lock.
 
 ## 7. Performance
 
@@ -127,10 +129,12 @@ How it gets there:
 |---|---|
 | `clockup` | Run. Uses the config file if there is one, defaults otherwise |
 | `clockup init` | First run: picks a port, makes a certificate, adds the first server and prints its convars |
-| `clockup add <name>` | Add a FiveM server, pick a port and print the lines for its `server.cfg` |
-| `clockup list` | List servers with port, players and state |
+| `clockup add <name>` | Add a FiveM server, pick a port and print the lines for its `server.cfg`. `--listen <ip>:<port>` picks the address |
+| `clockup list` | List servers with listen address, players and state |
 | `clockup remove <name>` | Remove a server |
-| `clockup status` | One screen with servers, players, packet loss and problems. `--watch` keeps it live |
+| `clockup status` | One screen with servers, players, radio, calls, packet loss and problems. `--watch` keeps it live |
+| `clockup status <server>` | One server: who is talking nearby, on radio and on calls, radio channels and every player |
+| `clockup status <server> <id>` | One player by FiveM server id: state, position, radio, call, connection and client |
 | `clockup doctor` | Find problems and say how to fix each one (below) |
 | `clockup check` | Check the config file without starting |
 | `clockup logs` | Show logs, filtered by server, level or error code |
@@ -144,7 +148,7 @@ How it gets there:
 - the ports are free and UDP really arrives (it sends a test packet to itself)
 - Windows Firewall or ufw lets the ports through
 - the certificate is valid and not about to expire
-- when given a `server.cfg`: the voice convars point at this server, `voice_hideEndpoints` is on, `voice_externalDisallowJoin` is on, only one voice resource is started, and two FiveM servers do not share one port
+- when given a `server.cfg`: the voice convars point at this server, `voice_hideEndpoints` is on, `voice_externalDisallowJoin` is on, only one voice resource is started, two FiveM servers do not share one listen address, and the `clockup-link` key, if set, uses `set` and not `setr`
 
 ### Output
 
@@ -153,19 +157,111 @@ How it gets there:
 - **Problems first:** every problem shows its code, what happened and how to fix it
 - **Every terminal:** works in Windows Terminal, PowerShell and cmd, turning on VT sequences where needed
 
-Example of `clockup status`:
+### Status screens
+
+Three levels, each one command away from the next. All of them take `--watch` (redraws once a second, talking rows lit) and `--json` (the same fields).
+
+**All servers, `clockup status`:**
 
 ```
-clockup 0.1.0   up 3d 4h   cpu 3%   mem 41 MB
+clockup 0.1.0   up 3d 4h   cpu 3%   mem 41 MB   out 38 Mbps
 
-SERVER   PORT    PLAYERS   TALKING   LOSS    STATE
-city     64738   212/300   18        0.1%    ok
-police   64739   48/64     3         0.0%    ok
-test     64740   0/32      0         -       idle
+SERVER   LISTEN               PLAYERS   TALKING   RADIO   CALLS   LOSS   STATE
+city     203.0.113.10:64738   212/300   18        5       2       0.1%   ok
+police   203.0.113.11:64738   48/64     3         2       0       0.0%   ok
+test     203.0.113.10:64739   0/32      0         0       0       -      idle
 
 1 problem
   NET-0003  4 clients on "city" cannot reach UDP and use TCP, voice lags
             fix: open UDP 64738 in Windows Firewall, run: clockup firewall
+```
+
+`TALKING` counts everyone sending audio, `RADIO` and `CALLS` count how many of them are on radio or on a call.
+
+**One server, `clockup status city`:**
+
+```
+city   203.0.113.10:64738   212/300 players   up 3d 4h   loss 0.1%   link ok
+
+TALKING NOW
+  nearby   11   [12] Somchai, [45] Mali, [88] Big Tony, +8 more
+  radio     5   ch 1  Police   [7] Officer Kim, [19] Sgt Ploy
+                ch 3  EMS      [101] Medic Ton
+                ch 12          [33] Joe, [61] Ann
+  call      2   [52] Nok  with  [140] Bank
+
+RADIO CHANNELS
+  CH    NAME     MEMBERS   TALKING
+  1     Police   24        2
+  3     EMS      9         1
+  12    -        4         2
+
+PLAYERS
+  ID    NAME             STATE    GRID   RADIO   CALL   PING    LOSS   LINK   ONLINE
+  7     Officer Kim      radio    214    1       -      32 ms   0.0%   udp    2h 14m
+  12    Somchai          talk     214    -       -      41 ms   0.2%   udp    48m
+  19    Sgt Ploy         radio    380    1       -      29 ms   0.0%   udp    5h 02m
+  33    Joe              radio    97     12      -      88 ms   1.4%   tcp    12m
+  52    Nok              call     51     -       140    35 ms   0.0%   udp    1h 30m
+  77    Fern             muted    214    1       -      30 ms   0.0%   udp    3h 11m
+  ...   206 more, use --all, --find <name> or --radio <ch>
+```
+
+- `STATE` is one of `talk` (nearby), `radio`, `call`, `idle` or `muted`. Colours on a terminal: `talk` green, `radio` blue, `call` purple, `muted` grey, problems yellow or red.
+- `--sort id|name|online|ping|loss|talk` picks the order. The default is by id.
+- `--find <name>` and `--radio <ch>` filter the list.
+
+**One player, `clockup status city 7`:**
+
+```
+[7] Officer Kim                              city   203.0.113.10:64738
+
+  state       talking on radio ch 1 Police, for 4s
+  online      since 12:41, for 2h 14m
+  position    x 425.1   y -979.3   z 30.7   grid 214   (while talking, 1s ago)
+  radio       ch 1 Police, 24 members
+  call        -
+  hears       nearby 9, radio 23
+  talk time   18m this session, last talked now
+  link        udp   ping 32 ms   jitter 3 ms   loss 0.0%   late 0.1%
+  audio       opus 40 kbps, 20 ms frames
+  client      CitizenFX, Windows 10.0.19045
+  muted       no (self no, server no)   deafened no
+  session     184
+  address     hidden, use --show-ip
+```
+
+Player IP addresses are hidden unless `--show-ip` is given, and they never go to logs.
+
+### Where each field comes from
+
+| Field | Source |
+|---|---|
+| Player id and name | The Mumble user name the FiveM client sends, which carries the FiveM server id. Phase 0 confirms the exact format |
+| Talking, nearby or direct | Voice packets and the voice target they use |
+| Grid | The channel pma-voice puts the player in, named after the grid cell |
+| Position | Positional data in voice packets. It only arrives while the player talks, so the screen says how old it is |
+| Ping, jitter, loss, late, link | Mumble Ping and the per-client crypt counters |
+| Audio | Measured from packet size and rate |
+| Client | The Mumble Version message |
+| Radio channel, call, and telling radio apart from a call | `clockup-link`, below |
+| Radio channel names | The `radio_names` map in the config file, per server |
+
+Without `clockup-link`, everything works except radio and call detail. Audio a player sends straight to other players shows as `direct` instead of `radio` or `call`, and the `RADIO` and `CALL` columns show `?`.
+
+### `clockup-link`, optional
+
+A small FiveM resource that runs next to pma-voice or mumble-voip. It does not replace them and changes nothing in them.
+
+- It reads each player's radio channel and call from the voice resource on the FiveM server, and sends changes to clockup's HTTP API with that server's API key. It sends nothing per voice packet, only when a player joins, leaves, or changes radio or call.
+- `clockup add` prints its convars next to the voice ones. The key uses `set`, never `setr`, so it is not sent to players.
+- Phase 0 checks how pma-voice and mumble-voip expose radio and call state on the server side.
+
+```
+ensure pma-voice
+ensure clockup-link
+set clockup_api "http://203.0.113.10:8080"
+set clockup_key "ck_city_..."
 ```
 
 ## 9. Errors
@@ -176,7 +272,8 @@ Every error has a permanent `AREA-NNNN` code, a severity, a message and a fix. T
 
 - **No config file needed.** Every key has a default.
 - **One short YAML file when wanted.** Servers live in it, so `add` and `remove` edit it.
-- **Reloads on save** for limits, bans and the server list. Keys that need a restart are named in `check`.
+- **Reloads on save** for limits, bans, radio channel names and the server list. Keys that need a restart are named in `check`.
+- **Radio channel names** are optional, per server, for example `radio_names: { 1: Police, 3: EMS }`. `status` shows the number alone when a channel has no name.
 
 ## 11. Observability
 
@@ -189,11 +286,11 @@ Every error has a permanent `AREA-NNNN` code, a severity, a message and a fix. T
 | Phase | What |
 |---|---|
 | 0 | Research: record the FiveM client message set, measure FiveM's Opus bitrate and frame size, test SNI, measure Windows UDP options, build `bench/swarm`, baseline benchmarks of built-in voice, Murmur and rust-mumble |
-| 1 | MVP: one server, full Mumble support for the FiveM client, works with pma-voice and mumble-voip unchanged, `init`, `status`, `doctor`, error catalog, Windows and Linux binaries. Passes 2,048 players. |
-| 2 | Many servers: one port per server, `add`, `list`, `remove`, per-server limits and metrics. Passes 10,000 players across servers. |
+| 1 | MVP: one server, full Mumble support for the FiveM client, works with pma-voice and mumble-voip unchanged, `init`, `status` at all three levels, `doctor`, error catalog, Windows and Linux binaries. Passes 2,048 players. |
+| 2 | Many servers: one listen address per server, `add --listen`, `list`, `remove`, per-server limits and metrics. Passes 10,000 players across servers. |
 | 3 | Switching: rust-mumble flags and HTTP API, `migrate` |
-| 4 | Running it: `service install`, `firewall`, reload on save, `status --watch`, status page |
-| 5 | Extras: SNI on one port, cross-server radio, companion resource with tokens, restarting without dropping players |
+| 4 | Running it: `service install`, `firewall`, reload on save, `status --watch`, status page, `clockup-link` for radio and call detail |
+| 5 | Extras: SNI on one port, cross-server radio, per-player tokens in `clockup-link`, restarting without dropping players |
 
 ## 13. Risks
 

@@ -46,11 +46,30 @@ pma-voice names its Mumble channels after radio numbers, grid cells and player i
 
 3. Paste them into `server.cfg` and restart the FiveM server.
 
-More servers on the same node:
+More servers on the same node, each on its own port:
 
 ```shell
 clockup add police
 ```
+
+If the machine has more than one IP, servers can use the same port on different IPs:
+
+```shell
+clockup add police --listen 203.0.113.11:64738
+```
+
+The FiveM servers can run anywhere, on this machine or others. Players connect to clockup directly, so only the listen address tells servers apart.
+
+Radio and call detail in `clockup status` (optional). Add the small `clockup-link` resource next to your voice resource. It changes nothing in pma-voice or mumble-voip. `clockup add` prints these lines:
+
+```
+ensure pma-voice
+ensure clockup-link
+set clockup_api "http://203.0.113.10:8080"
+set clockup_key "ck_police_..."
+```
+
+Use `set` for the key, not `setr`, so players never receive it. Without `clockup-link`, everything else works and radio or call audio shows as `direct`.
 
 Something not working:
 
@@ -67,17 +86,23 @@ clockup service install
 ## Commands
 
 <p align="center">
-  <img src="docs/images/status.svg" alt="clockup status shows each server's port, players, talking count, packet loss and state, then lists problems with an error code and a fix" width="820">
+  <img src="docs/images/status.svg" alt="clockup status shows each server's listen address, players, how many are talking, on radio and on calls, packet loss and state, then lists problems with an error code and a fix" width="820">
+</p>
+
+<p align="center">
+  <img src="docs/images/status-server.svg" alt="clockup status city shows who is talking nearby, on each radio channel and on calls, the radio channels with members, and a player table with id, name, state, grid, radio, call, ping, loss, link and time online" width="820">
 </p>
 
 | Command | What it does |
 |---|---|
 | `clockup` | Run |
 | `clockup init` | First run setup |
-| `clockup add <name>` | Add a FiveM server and print its convars |
+| `clockup add <name>` | Add a FiveM server and print its convars. `--listen <ip>:<port>` picks the address |
 | `clockup list` | List servers |
 | `clockup remove <name>` | Remove a server |
-| `clockup status` | Servers, players, packet loss and problems. `--watch` keeps it live |
+| `clockup status` | All servers: players, talking, radio, calls, packet loss and problems. `--watch` keeps it live |
+| `clockup status <server>` | Who is talking nearby, on radio and on calls, radio channels and every player |
+| `clockup status <server> <id>` | One player: state, position, radio, call, ping, loss and client |
 | `clockup doctor` | Find problems and say how to fix them |
 | `clockup check` | Check the config file |
 | `clockup logs` | Logs, filtered by server, level or error code |

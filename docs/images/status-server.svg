@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 610" role="img" aria-labelledby="t d">
+  <title id="t">clockup status for one server</title>
+  <desc id="d">A terminal showing clockup status city: who is talking nearby, on radio channels 1, 3 and 12 and on a call, a table of radio channels with members and talkers, and a player table with id, name, state, grid, radio, call, ping, loss, link and time online.</desc>
+  <style>
+    .frame { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .bar { fill: #eaeef2; }
+    .dot { fill: #d0d7de; }
+    .t { font: 14px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #1f2328; white-space: pre; }
+    .b { font-weight: 600; }
+    .dim { fill: #59636e; }
+    .head { fill: #2f6feb; font-weight: 600; }
+    .ok { fill: #1a7f37; }
+    .radio { fill: #0969da; }
+    .call { fill: #8250df; }
+    .muted { fill: #8c959f; }
+    .warn { fill: #9a6700; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #0d1117; stroke: #30363d; }
+      .bar { fill: #161b22; }
+      .dot { fill: #30363d; }
+      .t { fill: #e6edf3; }
+      .dim { fill: #9198a1; }
+      .head { fill: #4493f8; }
+      .ok { fill: #3fb950; }
+      .radio { fill: #58a6ff; }
+      .call { fill: #bc8cff; }
+      .muted { fill: #6e7681; }
+      .warn { fill: #d29922; }
+    }
+  </style>
+  <rect class="frame" x="1" y="1" width="878" height="608" rx="12"/>
+  <path class="bar" d="M2 13 a12 12 0 0 1 12 -12 h852 a12 12 0 0 1 12 12 v23 h-876 z"/>
+  <circle class="dot" cx="22" cy="19" r="5"/>
+  <circle class="dot" cx="40" cy="19" r="5"/>
+  <circle class="dot" cx="58" cy="19" r="5"/>
+  <text class="t dim" x="380" y="24">clockup status city</text>
+
+  <text class="t" x="24" y="70"><tspan class="b">city</tspan>   203.0.113.10:64738   212/300 players   <tspan class="dim">up 3d 4h   loss 0.1%</tspan>   link <tspan class="ok">ok</tspan></text>
+
+  <text class="t head" x="24" y="110">TALKING NOW</text>
+  <text class="t" x="24" y="134">  <tspan class="ok">nearby</tspan>   11   [12] Somchai, [45] Mali, [88] Big Tony, <tspan class="dim">+8 more</tspan></text>
+  <text class="t" x="24" y="156">  <tspan class="radio">radio</tspan>     5   <tspan class="radio">ch 1  Police</tspan>   [7] Officer Kim, [19] Sgt Ploy</text>
+  <text class="t" x="24" y="178">                <tspan class="radio">ch 3  EMS</tspan>      [101] Medic Ton</text>
+  <text class="t" x="24" y="200">                <tspan class="radio">ch 12</tspan>          [33] Joe, [61] Ann</text>
+  <text class="t" x="24" y="222">  <tspan class="call">call</tspan>      2   [52] Nok  <tspan class="dim">with</tspan>  [140] Bank</text>
+
+  <text class="t head" x="24" y="262">RADIO CHANNELS</text>
+  <text class="t dim" x="24" y="286">  CH    NAME     MEMBERS   TALKING</text>
+  <text class="t" x="24" y="308">  <tspan class="radio">1</tspan>     Police   24        2</text>
+  <text class="t" x="24" y="330">  <tspan class="radio">3</tspan>     EMS      9         1</text>
+  <text class="t" x="24" y="352">  <tspan class="radio">12</tspan>    <tspan class="dim">-</tspan>        4         2</text>
+
+  <text class="t head" x="24" y="392">PLAYERS</text>
+  <text class="t dim" x="24" y="416">  ID    NAME             STATE    GRID   RADIO   CALL   PING    LOSS   LINK   ONLINE</text>
+  <text class="t" x="24" y="438">  7     Officer Kim      <tspan class="radio">radio</tspan>    214    1       -      32 ms   0.0%   udp    2h 14m</text>
+  <text class="t" x="24" y="460">  12    Somchai          <tspan class="ok">talk</tspan>     214    -       -      41 ms   0.2%   udp    48m</text>
+  <text class="t" x="24" y="482">  19    Sgt Ploy         <tspan class="radio">radio</tspan>    380    1       -      29 ms   0.0%   udp    5h 02m</text>
+  <text class="t" x="24" y="504">  33    Joe              <tspan class="radio">radio</tspan>    97     12      -      88 ms   <tspan class="warn">1.4%</tspan>   <tspan class="warn">tcp</tspan>    12m</text>
+  <text class="t" x="24" y="526">  52    Nok              <tspan class="call">call</tspan>     51     -       140    35 ms   0.0%   udp    1h 30m</text>
+  <text class="t" x="24" y="548">  77    Fern             <tspan class="muted">muted</tspan>    214    1       -      30 ms   0.0%   udp    3h 11m</text>
+  <text class="t dim" x="24" y="574">  ...   206 more, use --all, --find &lt;name&gt; or --radio &lt;ch&gt;</text>
+</svg>
