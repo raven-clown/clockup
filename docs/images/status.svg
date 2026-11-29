@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" aria-labelledby="t d">
   <title id="t">clockup status output</title>
-  <desc id="d">A terminal showing clockup status: three servers with port, players, talking, packet loss and state, followed by one problem with its error code NET-0003 and the fix.</desc>
+  <desc id="d">A terminal showing clockup status: three servers with listen address, players, talking, radio, calls, packet loss and state. city and police share port 64738 on different IPs. Then one problem with its error code NET-0003 and the fix.</desc>
   <style>
     .frame { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
     .bar { fill: #eaeef2; }
@@ -9,6 +9,8 @@
     .dim { fill: #59636e; }
     .head { fill: #2f6feb; font-weight: 600; }
     .ok { fill: #1a7f37; }
+    .radio { fill: #0969da; }
+    .call { fill: #8250df; }
     .idle { fill: #59636e; }
     .warn { fill: #9a6700; font-weight: 600; }
     @media (prefers-color-scheme: dark) {
@@ -19,6 +21,8 @@
       .dim { fill: #9198a1; }
       .head { fill: #4493f8; }
       .ok { fill: #3fb950; }
+      .radio { fill: #58a6ff; }
+      .call { fill: #bc8cff; }
       .idle { fill: #9198a1; }
       .warn { fill: #d29922; }
     }
@@ -30,12 +34,12 @@
   <circle class="dot" cx="58" cy="19" r="5"/>
   <text class="t dim" x="400" y="24">clockup status</text>
 
-  <text class="t" x="24" y="70">clockup 0.1.0   <tspan class="dim">up 3d 4h   cpu 3%   mem 41 MB</tspan></text>
+  <text class="t" x="24" y="70">clockup 0.1.0   <tspan class="dim">up 3d 4h   cpu 3%   mem 41 MB   out 38 Mbps</tspan></text>
 
-  <text class="t head" x="24" y="110">SERVER   PORT    PLAYERS   TALKING   LOSS    STATE</text>
-  <text class="t" x="24" y="136">city     64738   212/300   18        0.1%    <tspan class="ok">ok</tspan></text>
-  <text class="t" x="24" y="160">police   64739   48/64     3         0.0%    <tspan class="ok">ok</tspan></text>
-  <text class="t" x="24" y="184">test     64740   0/32      0         -       <tspan class="idle">idle</tspan></text>
+  <text class="t head" x="24" y="110">SERVER   LISTEN               PLAYERS   TALKING   RADIO   CALLS   LOSS   STATE</text>
+  <text class="t" x="24" y="136">city     203.0.113.10:64738   212/300   <tspan class="ok">18</tspan>        <tspan class="radio">5</tspan>       <tspan class="call">2</tspan>       0.1%   <tspan class="ok">ok</tspan></text>
+  <text class="t" x="24" y="160">police   203.0.113.11:64738   48/64     <tspan class="ok">3</tspan>         <tspan class="radio">2</tspan>       <tspan class="call">0</tspan>       0.0%   <tspan class="ok">ok</tspan></text>
+  <text class="t" x="24" y="184">test     203.0.113.10:64739   0/32      0         0       0       -      <tspan class="idle">idle</tspan></text>
 
   <text class="t" x="24" y="226">1 problem</text>
   <text class="t" x="24" y="252">  <tspan class="warn">NET-0003</tspan>  4 clients on "city" cannot reach UDP and use TCP, voice lags</text>
