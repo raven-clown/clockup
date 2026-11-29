@@ -1,6 +1,6 @@
 # clockup
 
-A voice server for FiveM, written in Rust. pma-voice and mumble-voip use it as they are: point `voice_externalAddress` at it and you are done. One process serves many FiveM servers without their players hearing each other.
+A Mumble voice server for FiveM, written in Rust. pma-voice and mumble-voip connect to it through `voice_externalAddress` and `voice_externalPort`, with no changes to their code. One process can serve several FiveM servers and keeps each server's voice separate.
 
 Status: design stage, no code yet. See [docs/spec.md](docs/spec.md) and [docs/feature-matrix.md](docs/feature-matrix.md).
 
@@ -8,15 +8,15 @@ Status: design stage, no code yet. See [docs/spec.md](docs/spec.md) and [docs/fe
   <img src="docs/images/architecture.svg" alt="Three FiveM servers point voice_externalAddress at one clockup process, which keeps a separate lane for each server" width="820">
 </p>
 
-## Why use it
+## What it does
 
-- **No changes to your voice resource.** pma-voice and mumble-voip keep their code and convars.
-- **Servers stay apart.** Run your city, your police test server and your dev server on one voice process. Audio never crosses between them.
-- **Fast on Windows, fine on Linux.** Built for the machine most FiveM servers run on, with published benchmarks.
-- **Built for big numbers.** The target is 10,000 players on one node, well past the 2,048 a single FiveM server holds today. Every release is load tested at that size.
-- **Easy to set up.** Two commands from download to talking.
-- **Tells you what is wrong.** `doctor` finds blocked ports, wrong convars and shared ports, and every error has a code and a fix.
-- **Switch from rust-mumble in place.** Same flags, same HTTP API.
+- **Works with your voice resource as it is.** pma-voice and mumble-voip keep their code and convars.
+- **Keeps servers apart.** A main server, a test server and a dev server can share one voice process without hearing each other.
+- **Windows and Linux.** Windows is the main platform, and Linux is fully supported.
+- **Capacity goals.** One full 2,048-player FiveM server in the first release, and 10,000 players on one node later. Benchmarks and load test results will be published with releases.
+- **Short setup.** `clockup init` prints the lines to paste into `server.cfg`.
+- **Clear errors.** `doctor` checks ports, firewall and convars. Every error has a code and a fix.
+- **Same flags and HTTP API as rust-mumble,** so switching means replacing the binary.
 
 ## Why servers hear each other today
 
