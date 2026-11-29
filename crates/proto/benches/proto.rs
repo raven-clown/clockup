@@ -1,8 +1,42 @@
 use std::hint::black_box;
 
+use clockup_proto::msg::{UserState, VoiceTarget, VoiceTargetEntry};
 use clockup_proto::voice::{self, MAX_OUT, Packet};
-use clockup_proto::{frame, varint};
+use clockup_proto::{MessageKind, control, frame, varint};
 use criterion::{Criterion, criterion_group, criterion_main};
+
+fn control_benches(c: &mut Criterion) {
+    let state = UserState {
+        session: Some(184),
+        name: Some("[7] Officer Kim".to_string()),
+        channel_id: Some(214),
+        ..Default::default()
+    };
+    let mut bytes = Vec::new();
+    if control::encode(&state, &mut bytes).is_err() {
+        return;
+    }
+    let payload = bytes[frame::HEADER_LEN..].to_vec();
+    c.bench_function("control/decode_user_state", |b| {
+        b.iter(|| control::decode(MessageKind::UserState.as_u16(), black_box(&payload)))
+    });
+
+    // pma-voice can put a whole radio channel in one target
+    let target = VoiceTarget {
+        id: Some(1),
+        targets: vec![VoiceTargetEntry {
+            session: (1..=300).collect(),
+            ..Default::default()
+        }],
+    };
+    let mut out = Vec::with_capacity(4096);
+    c.bench_function("control/encode_voice_target_300", |b| {
+        b.iter(|| {
+            out.clear();
+            control::encode(black_box(&target), &mut out)
+        })
+    });
+}
 
 // a 20 ms Opus frame at about 40 kbps plus position, the usual FiveM packet
 fn typical_voice() -> Vec<u8> {
@@ -48,5 +82,5 @@ fn benches(c: &mut Criterion) {
     });
 }
 
-criterion_group!(proto, benches);
+criterion_group!(proto, benches, control_benches);
 criterion_main!(proto);
