@@ -2,8 +2,29 @@ use std::hint::black_box;
 
 use clockup_proto::msg::{UserState, VoiceTarget, VoiceTargetEntry};
 use clockup_proto::voice::{self, MAX_OUT, Packet};
-use clockup_proto::{MessageKind, control, frame, varint};
+use clockup_proto::{CryptState, MessageKind, control, frame, varint};
 use criterion::{Criterion, criterion_group, criterion_main};
+
+// every talker costs one decrypt plus one encrypt per listener, so this is the hot one
+fn crypt_benches(c: &mut Criterion) {
+    let key = [0x42; 16];
+    let mut client = CryptState::new(key, [1; 16], [2; 16]);
+    let mut server = CryptState::new(key, [2; 16], [1; 16]);
+    let plain = [0x5Au8; 120];
+    let mut sealed = [0u8; 124];
+    let mut opened = [0u8; 124];
+
+    c.bench_function("crypt/encrypt_120", |b| {
+        b.iter(|| server.encrypt(black_box(&plain), &mut sealed))
+    });
+
+    c.bench_function("crypt/encrypt_then_decrypt_120", |b| {
+        b.iter(|| {
+            let n = client.encrypt(black_box(&plain), &mut sealed).unwrap_or(0);
+            server.decrypt(black_box(&sealed[..n]), &mut opened)
+        })
+    });
+}
 
 fn control_benches(c: &mut Criterion) {
     let state = UserState {
@@ -82,5 +103,5 @@ fn benches(c: &mut Criterion) {
     });
 }
 
-criterion_group!(proto, benches, control_benches);
+criterion_group!(proto, benches, control_benches, crypt_benches);
 criterion_main!(proto);
